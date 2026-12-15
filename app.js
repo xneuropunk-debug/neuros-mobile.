@@ -1,23 +1,16 @@
-const $ = (id) => document.getElementById(id);
-const log = $('chatlog');
-const addMessage = (text, who='bot') => { const el=document.createElement('div'); el.className='msg '+who; el.textContent=text; log.appendChild(el); log.scrollTop=log.scrollHeight; };
-function localReply(input){
-  const s=input.toLowerCase();
-  if(s.includes('hallo')||s.includes('hi ')) return 'Hallo! Ich bin NEUROS. Mein Chat ist aktuell noch im lokalen Prototyp-Modus.';
-  if(s.includes('projekt')||s.includes('neuros')) return 'NEUROS MOBILE 0.1 läuft als PWA-Prototyp. Als Nächstes ergänzen wir eine sichere KI-Schnittstelle und später deinen PC Core.';
-  if(s.includes('merken')||s.includes('gedächtnis')) return 'Du kannst Notizen über den Bereich „Gedächtnis“ lokal auf diesem Gerät speichern.';
-  return 'Ich habe deine Nachricht lokal empfangen. Die echte Modellanbindung kommt im nächsten Entwicklungsschritt. Aktuell wird nichts an einen Server übertragen.';
-}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('prompt');const value=input.value.trim();if(!value)return;addMessage(value,'user');input.value='';setTimeout(()=>addMessage(localReply(value)),180);});
-function focusChat(){ $('chatCard').scrollIntoView({behavior:'smooth'});$('prompt').focus(); }
-function showSettings(){ $('settingsCard').hidden=false;$('memoryCard').hidden=true;$('settingsCard').scrollIntoView({behavior:'smooth'}); }
-function showMemory(){ $('memoryCard').hidden=false;$('settingsCard').hidden=true;renderMemory();$('memoryCard').scrollIntoView({behavior:'smooth'}); }
-function installHelp(){addMessage('Installation auf dem iPhone: Öffne diese veröffentlichte Website in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“. Die PWA muss zuerst über HTTPS bereitgestellt sein.');focusChat();}
-function testInfo(){addMessage('Die PC-Verbindung ist in 0.1 noch nicht aktiv. Wir richten zuerst einen privaten VPN-Zugang und einen authentifizierten Backend-Endpunkt ein.');}
-$('saveUrl').addEventListener('click',()=>{localStorage.setItem('neuros_pc_url',$('pcUrl').value.trim());$('status').textContent='● GESPEICHERT';});
-$('pcUrl').value=localStorage.getItem('neuros_pc_url')||'';
-const getMemory=()=>JSON.parse(localStorage.getItem('neuros_memory')||'[]');
-function renderMemory(){const items=getMemory();$('memoryList').textContent=items.length?items.map((x,i)=>`${i+1}. ${x}`).join('\n'):'Noch keine Notizen gespeichert.';}
-$('saveMemory').addEventListener('click',()=>{const v=$('memoryInput').value.trim();if(!v)return;const items=getMemory();items.push(v);localStorage.setItem('neuros_memory',JSON.stringify(items));$('memoryInput').value='';renderMemory();});
-$('clearMemory').addEventListener('click',()=>{if(confirm('Alle lokal gespeicherten NEUROS-Notizen löschen?')){localStorage.removeItem('neuros_memory');renderMemory();}});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+const $=id=>document.getElementById(id);
+const views=['home','assistant','camera','photos','phone','messages','contacts','apps','settings'];
+function showView(name){views.forEach(v=>{const el=$(v+'View');if(el)el.classList.toggle('active',v===name)});window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.open)));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
+document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>window.open(b.dataset.link,'_blank','noopener')));
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});}tick();setInterval(tick,30000);
+const log=$('chatlog');function addMessage(t,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=t;log.appendChild(el);log.scrollTop=log.scrollHeight;}
+function reply(t){const s=t.toLowerCase();if(s.includes('kamera'))return'Öffne im Home-Bildschirm die Kamera-Kachel. Die Aufnahme wird über iOS/Safari gestartet.';if(s.includes('foto'))return'Über die Fotos-Kachel kannst du Bilder und Videos auswählen.';if(s.includes('anruf')||s.includes('telefon'))return'Öffne Telefon und gib eine Nummer ein. iOS übernimmt den Anruf.';return'Ich habe deine Nachricht lokal empfangen. Die echte KI-Anbindung wird in einem späteren Update über einen geschützten Server ergänzt.';}
+function sendPrompt(value){const v=value.trim();if(!v)return;showView('assistant');addMessage(v,'user');setTimeout(()=>addMessage(reply(v)),180);}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();const p=$('prompt');sendPrompt(p.value);p.value='';});$('quickGo').addEventListener('click',()=>{sendPrompt($('quickInput').value);$('quickInput').value='';});$('quickInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickGo').click()});
+$('cameraInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f);$('cameraPreview').src=url;$('cameraPreview').hidden=false;});
+$('photoInput').addEventListener('change',e=>{const box=$('photoPreviews');box.innerHTML='';[...(e.target.files||[])].slice(0,8).forEach(f=>{if(!f.type.startsWith('image/'))return;const img=document.createElement('img');img.className='media-preview';img.alt=f.name;img.src=URL.createObjectURL(f);box.appendChild(img);});});
+$('callButton').addEventListener('click',()=>{const n=$('phoneNumber').value.trim();if(!n){alert('Bitte zuerst eine Telefonnummer eingeben.');return;}location.href='tel:'+n.replace(/[^+\d]/g,'');});$('smsButton').addEventListener('click',()=>{location.href='sms:';});$('contactsButton').addEventListener('click',()=>{alert('Bitte öffne die Kontakte-App von iOS. Ein direkter Adressbuchzugriff ist in dieser PWA nicht verfügbar.');});
+$('pcUrl').value=localStorage.getItem('neuros_pc_url')||'';$('saveUrl').addEventListener('click',()=>{localStorage.setItem('neuros_pc_url',$('pcUrl').value.trim());$('status').textContent='● GESPEICHERT';});
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

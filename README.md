@@ -1,20 +1,18 @@
-# NEUROS MOBILE 0.1
+# NEUROS MOBILE 0.2
 
-Ein erster, bewusst sicherer PWA-Prototyp. Er enthält ein Neon-Lila-Dashboard, einen lokalen Demo-Chat, lokale Notizen und einen Platzhalter für die spätere PC-Core-Adresse.
+Neon-violet PWA launcher prototype for iPhone.
 
-## Wichtig
-- Noch keine echte KI-Anbindung.
-- Noch keine PC-Verbindung.
-- Chat und Notizen bleiben im Browser auf dem Gerät.
-- Keine API-Schlüssel in die PWA eintragen. Spätere KI-Aufrufe laufen über ein Backend.
-- Für die Installation als PWA muss die Website über HTTPS bereitgestellt werden.
+## Included
+- Home dashboard with clock/date and quick-launch tiles
+- Local prototype chat (no real AI connection yet)
+- Camera/file input using browser-supported iOS picker behavior
+- Photo/video file selection (selected files only)
+- Phone and SMS system links
+- Settings placeholder for a future private PC Core endpoint
+- Updated service worker cache for version 0.2
 
-## Dateien
-- `index.html`: Oberfläche und Layout
-- `app.js`: Interaktionen, Demo-Chat, lokale Notizen
-- `manifest.webmanifest`: PWA-Metadaten
-- `sw.js`: Offline-Caching
-- `icon.svg`: App-Symbol
+## iOS limitations
+This PWA cannot replace the iOS Home Screen, access the full installed-app list, read the full Contacts database, control calls, or run an always-on wake-word listener. Native SwiftUI + Apple's approved frameworks and permissions are required for deeper integration. The current chat is a local demo and sends no prompts to an AI provider.
 
-## Nächster Schritt
-Die Dateien in ein neues GitHub-Repository laden und über einen HTTPS-Host wie GitHub Pages veröffentlichen. Danach in Safari öffnen und „Teilen“ → „Zum Home-Bildschirm“ wählen.
+## Deploy
+Upload the contents of this folder to the repository root, replacing the existing `index.html`, `app.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`, and `README.md`. Keep `apple-touch-icon.png` if already present. GitHub Pages should deploy from `main` / root.
