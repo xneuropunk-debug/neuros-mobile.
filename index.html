@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#160d20">
+  <meta name="description" content="NEUROS MOBILE 0.1 – dein persönlicher KI-Begleiter.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>NEUROS MOBILE</title>
+  <style>
+    :root{color-scheme:dark;--bg:#100b16;--panel:#1b1224;--panel2:#261833;--line:#3a2450;--purple:#bd72ff;--text:#f7efff;--muted:#b9a9c8;--good:#75e0b0}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#48235f 0%,var(--bg) 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.brand{font-weight:800;letter-spacing:.18em;color:#e5c7ff}.status{font-size:12px;color:var(--good);border:1px solid #315d4a;border-radius:99px;padding:6px 10px}
+    .hero{text-align:center;padding:28px 8px 24px}.orb{width:112px;height:112px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;border:1px solid #d5a3ff;box-shadow:0 0 24px #a64cff66,inset 0 0 28px #a64cff44;background:radial-gradient(circle,#67368a 0%,#251334 62%,#160d20 100%);font-size:42px}.hero h1{font-size:30px;letter-spacing:.12em;margin:0;color:#e6caff}.hero p{color:var(--muted);margin:8px 0 0}
+    .card{background:#1b1224eF;border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 35px #0003}.card h2{font-size:15px;letter-spacing:.08em;margin:0 0 12px;color:#dfbdff}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{background:var(--panel2);border:1px solid #43295a;border-radius:14px;padding:14px 12px;text-align:left;color:var(--text);min-height:76px}.tile b{display:block;margin-bottom:5px}.tile small{color:var(--muted)}
+    .chatlog{display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow:auto;padding:2px 0 12px}.msg{padding:11px 13px;border-radius:15px;max-width:90%;line-height:1.4;white-space:pre-wrap}.bot{background:#2a1a39;border:1px solid #4b3061;align-self:flex-start}.user{background:#63358a;align-self:flex-end}.composer{display:flex;gap:8px}.composer input,.field{width:100%;min-width:0;background:#100b16;border:1px solid #56376d;border-radius:13px;padding:13px;color:var(--text);font:inherit}.send,.primary{background:linear-gradient(135deg,#a84df0,#6d35a2);border:0;border-radius:13px;color:white;font-weight:700;padding:0 17px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px 0}.row{display:flex;gap:8px;align-items:center}.row select{background:#100b16;color:var(--text);border:1px solid #56376d;border-radius:10px;padding:9px}.settings{display:grid;gap:10px}.label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{background:#2b1b38;border:1px solid #56376d;color:var(--text);border-radius:11px;padding:10px 12px}.footer{text-align:center;color:#8f7e9f;font-size:11px;padding:18px 0 4px}
+    @media(min-width:600px){.quick{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brand">NEUROS <span style="color:#9e69c6">/ MOBILE 0.1</span></div><div class="status" id="status">● BEREIT</div></header>
+  <section class="hero"><div class="orb">✦</div><h1>NEUROS</h1><p>Dein persönlicher KI-Begleiter.</p></section>
+  <section class="card"><h2>DEIN SYSTEM</h2><div class="quick">
+    <button class="tile" onclick="focusChat()"><b>◉ Assistent</b><small>Mit NEUROS sprechen</small></button>
+    <button class="tile" onclick="showSettings()"><b>⌘ PC CORE</b><small>Remote-Verbindung</small></button>
+    <button class="tile" onclick="showMemory()"><b>▤ Gedächtnis</b><small>Lokale Notizen</small></button>
+    <button class="tile" onclick="installHelp()"><b>＋ Installation</b><small>Zum Home-Bildschirm</small></button>
+  </div></section>
+  <section class="card" id="chatCard"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">ASSISTENT</h2><select id="mode" aria-label="KI-Modus"><option value="auto">Hybrid · automatisch</option><option value="local">iPhone · lokal</option><option value="pc">PC Core · remote</option></select></div>
+    <div class="chatlog" id="chatlog"><div class="msg bot">NEUROS ist bereit. In Version 0.1 läuft der Chat lokal als Prototyp. Die echte KI- und PC-Anbindung richten wir als nächsten Schritt sicher ein.</div></div>
+    <form class="composer" id="chatForm"><input id="prompt" autocomplete="off" placeholder="Schreib NEUROS eine Nachricht …" aria-label="Nachricht"><button class="send" type="submit">Senden</button></form>
+    <p class="hint">Prototyp-Modus: Deine Nachrichten bleiben in diesem Browser. Noch werden keine Daten an einen KI-Anbieter oder PC gesendet.</p>
+  </section>
+  <section class="card" id="settingsCard" hidden><h2>PC CORE · VERBINDUNG</h2><div class="settings"><div><label class="label" for="pcUrl">Private PC-Core-Adresse (später über VPN)</label><input class="field" id="pcUrl" placeholder="https://neuros-deinname.example" inputmode="url"></div><div class="actions"><button class="primary" id="saveUrl">Adresse speichern</button><button class="secondary" onclick="testInfo()">Verbindungshinweis</button></div><p class="hint">Noch keine Verbindung aktiv. Verwende später eine private WireGuard-Adresse oder einen abgesicherten HTTPS-Endpunkt. Stelle Ollama niemals direkt ins öffentliche Internet.</p></div></section>
+  <section class="card" id="memoryCard" hidden><h2>LOKALES GEDÄCHTNIS</h2><label class="label" for="memoryInput">Notiz für NEUROS</label><textarea class="field" id="memoryInput" rows="3" placeholder="Zum Beispiel: Mein Projekt heißt NEUROS OS."></textarea><div class="actions" style="margin-top:9px"><button class="primary" id="saveMemory">Notiz speichern</button><button class="secondary" id="clearMemory">Alle Notizen löschen</button></div><div id="memoryList" class="hint"></div></section>
+  <div class="footer">NEUROS MOBILE 0.1 · PRIVATE AI ENVIRONMENT</div>
+</div>
+<script src="app.js"></script>
+</body></html>
