@@ -11,8 +11,35 @@ document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',(
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});} tick(); setInterval(tick,30000);
 const log=$('chatlog');
 function addMessage(t,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=t;log.appendChild(el);log.scrollTop=log.scrollHeight;}
-function reply(t){const s=t.toLowerCase();if(s.includes('kamera'))return'Öffne im Home-Bildschirm die Kamera-Kachel. Die Aufnahme wird über iOS/Safari gestartet.';if(s.includes('foto'))return'Über die Fotos-Kachel kannst du Bilder und Videos auswählen.';if(s.includes('anruf')||s.includes('telefon'))return'Öffne Telefon und gib eine Nummer ein. iOS übernimmt den Anruf.';return'Ich habe dich verstanden und deine Eingabe lokal empfangen. Die echte KI-Anbindung wird in einem späteren Schritt über einen geschützten Server ergänzt.';}
-function sendPrompt(value){const v=value.trim();if(!v)return;showView('assistant');addMessage(v,'user');setTimeout(()=>addMessage(reply(v)),180);}
+const API_KEY = 'neuros_api_base';
+function apiBase(){return (localStorage.getItem(API_KEY)||'').trim().replace(/\/$/,'');}
+function setApiStatus(text){const el=$('apiStatus');if(el)el.textContent=text;}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='de-DE'; utterance.rate=0.98; utterance.pitch=1.08;
+  const voices=window.speechSynthesis.getVoices();
+  const german=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('de'));
+  const femaleHint=/female|anna|katja|petra|helena|siri|eva|marlene|vicki|samantha/i;
+  utterance.voice=german.find(v=>femaleHint.test(v.name))||german[0]||null;
+  window.speechSynthesis.speak(utterance);
+}
+async function askNeuros(text){
+  const base=apiBase();
+  if(!base) return 'Ich kann dich hören. Bitte verbinde zuerst meinen geschützten Backend-Server unter Einstellungen, damit ich echte KI-Antworten geben kann.';
+  const response=await fetch(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error||'Backend-Fehler '+response.status);
+  return data.reply||'Ich habe gerade keine Textantwort erhalten.';
+}
+async function sendPrompt(value){
+  const v=value.trim();if(!v)return;showView('assistant');addMessage(v,'user');
+  const pending=document.createElement('div');pending.className='msg bot';pending.textContent='NEUROS denkt nach …';log.appendChild(pending);log.scrollTop=log.scrollHeight;
+  try{const answer=await askNeuros(v);pending.textContent=answer;speak(answer);}
+  catch(err){pending.textContent='Die Verbindung zu meinem KI-Core ist fehlgeschlagen: '+err.message+' Prüfe die Backend-Adresse und den Serverstatus.';}
+  log.scrollTop=log.scrollHeight;
+}
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const p=$('prompt');sendPrompt(p.value);p.value='';});
 $('quickGo').addEventListener('click',()=>{sendPrompt($('quickInput').value);$('quickInput').value='';});
 $('quickInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickGo').click();});
@@ -44,5 +71,8 @@ $('photoInput').addEventListener('change',e=>{const box=$('photoPreviews');box.i
 $('callButton').addEventListener('click',()=>{const n=$('phoneNumber').value.trim();if(!n){alert('Bitte zuerst eine Telefonnummer eingeben.');return;}location.href='tel:'+n.replace(/[^+\d]/g,'');});
 $('smsButton').addEventListener('click',()=>{location.href='sms:';});
 $('contactsButton').addEventListener('click',()=>{alert('Bitte öffne die Kontakte-App von iOS. Ein direkter Adressbuchzugriff ist in dieser PWA nicht verfügbar.');});
-$('pcUrl').value=localStorage.getItem('neuros_pc_url')||'';$('saveUrl').addEventListener('click',()=>{localStorage.setItem('neuros_pc_url',$('pcUrl').value.trim());$('status').textContent='● GESPEICHERT';});
+$('pcUrl').value=localStorage.getItem('neuros_pc_url')||'';$('apiUrl').value=apiBase();
+$('saveApiUrl').addEventListener('click',()=>{const v=$('apiUrl').value.trim().replace(/\/$/,'');localStorage.setItem(API_KEY,v);setApiStatus(v?'Backend-Adresse lokal gespeichert.':'Backend-Adresse entfernt.');});
+$('testApi').addEventListener('click',async()=>{const v=$('apiUrl').value.trim().replace(/\/$/,'');if(!v){setApiStatus('Bitte zuerst die Backend-Adresse eintragen.');return;}setApiStatus('Verbindung wird geprüft …');try{const r=await fetch(v+'/api/health');const d=await r.json();setApiStatus(r.ok?'Verbunden: '+(d.status||'OK'):'Server antwortet nicht korrekt.');}catch(e){setApiStatus('Nicht erreichbar. URL und Server prüfen.');}});
+$('saveUrl').addEventListener('click',()=>{localStorage.setItem('neuros_pc_url',$('pcUrl').value.trim());$('status').textContent='● GESPEICHERT';});
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}

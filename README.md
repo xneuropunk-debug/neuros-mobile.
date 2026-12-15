@@ -1,21 +1,32 @@
-# NEUROS MOBILE 0.3
+# NEUROS MOBILE 0.4
 
-Voice-first Neon Violet PWA launcher prototype for iPhone.
+Voice-first PWA mit separatem Node.js-Backend für echte KI-Antworten. Die weiblich klingende deutsche Sprachausgabe nutzt die auf dem iPhone verfügbaren Web-Speech-Stimmen; die tatsächlich angebotenen Stimmen hängen von iOS/Safari ab.
 
-## Included
-- Voice-first NEUROS assistant screen with explicit microphone button
-- Progressive browser SpeechRecognition support (`SpeechRecognition` / `webkitSpeechRecognition`)
-- Fallback to iPhone keyboard dictation when browser speech recognition is unavailable
-- Stop/listening status and recognized transcript display
-- Local demo responses only; no real AI service is connected
-- Existing launcher, camera/photo picker, phone/SMS links, and PC endpoint placeholder retained
-- Service worker cache bumped to 0.3
+## Dateien
+- PWA-Dateien im Projektstamm: `index.html`, `app.js`, `manifest.webmanifest`, `sw.js`, Icons.
+- `backend/`: separater Node.js-Server für die OpenAI Responses API.
 
-## Voice and privacy limitations
-- No always-on wake-word listener. Voice capture starts only after the user taps the microphone.
-- Browser speech recognition availability varies by browser/iOS version. Some implementations may process audio through the browser/platform provider. The app does not claim that recognition is fully on-device.
-- If unsupported, use the microphone/dictation button on the iOS keyboard in the text field.
-- Recognized text is handled locally by the demo reply logic. No AI API or backend is connected in this version.
+## Wichtig: zwei getrennte Deployments
+GitHub Pages hostet nur die statische PWA. Es führt keinen Node.js-Server aus. Das Backend muss separat auf einem Node-Hostingdienst oder deinem Windows-PC betrieben werden.
 
-## Deploy
-Upload the contents of this folder to the repository root, replacing the existing `index.html`, `app.js`, `manifest.webmanifest`, `sw.js`, and `README.md`. Keep `icon.svg` and `apple-touch-icon.png` as they are if you prefer; this release retains them. GitHub Pages should deploy from `main` / root.
+## Backend lokal unter Windows testen
+1. Installiere Node.js 20 oder neuer.
+2. Öffne PowerShell im Ordner `backend`.
+3. Führe `npm install` aus.
+4. Kopiere `.env.example` nach `.env` und trage deinen API-Schlüssel in `.env` ein.
+5. Führe `npm start` aus.
+6. Teste `http://localhost:3000/api/health`.
+
+Den echten API-Schlüssel niemals in GitHub, `index.html`, `app.js` oder in die PWA-Einstellungen eintragen. Nur im geheimen Environment-Variable-Bereich des Backend-Hosters bzw. lokal in `.env` speichern.
+
+## Backend deployen
+Deploye ausschließlich den Ordner `backend` als Node-Web-Service. Setze `OPENAI_API_KEY`, `OPENAI_MODEL` und `ALLOWED_ORIGINS` als geheime bzw. normale Environment Variables im Hosting-Dashboard. `ALLOWED_ORIGINS` muss `https://xneuropunk-debug.github.io` enthalten. Danach die öffentliche Backend-URL in NEUROS unter Einstellungen > NEUROS Backend-Adresse speichern und Verbindung testen.
+
+## Stimme und Datenschutz
+Die Browser-Spracherkennung wird erst nach Tippen auf „Sprechen“ gestartet. Je nach iOS-Version und Browser kann die Spracherkennung einen externen Dienst verwenden. Die Antwort wird mit `speechSynthesis` gesprochen. Die App wählt bevorzugt eine deutschsprachige Stimme; iOS kann keine universelle Garantie für eine weibliche Stimme geben.
+
+## API
+- `GET /api/health`
+- `POST /api/chat` mit JSON `{ "message": "Hallo NEUROS" }`
+
+Der Server ruft die OpenAI Responses API auf. Der Schlüssel verbleibt serverseitig.
