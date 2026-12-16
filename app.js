@@ -65,6 +65,7 @@ function startVoice(){
   }catch(err){voiceState('NICHT VERFÜGBAR','Spracherkennung konnte nicht gestartet werden. Nutze das Mikrofon der iPhone-Tastatur.');}
 }
 $('startVoice').addEventListener('click',startVoice);
+$('runNeurosShortcut').addEventListener('click',()=>{window.location.href='shortcuts://run-shortcut?name=NEUROS%20COMMAND&input=text&text=Kamera';});
 $('stopVoice').addEventListener('click',()=>{if(recognition)recognition.stop();});
 $('cameraInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f);$('cameraPreview').src=url;$('cameraPreview').hidden=false;});
 $('photoInput').addEventListener('change',e=>{const box=$('photoPreviews');box.innerHTML='';[...(e.target.files||[])].slice(0,8).forEach(f=>{if(!f.type.startsWith('image/'))return;const img=document.createElement('img');img.className='media-preview';img.alt=f.name;img.src=URL.createObjectURL(f);box.appendChild(img);});});
