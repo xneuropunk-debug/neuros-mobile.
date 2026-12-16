@@ -7,15 +7,7 @@ function showView(name){
 }
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.open)));
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
-document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>{
-  const target=b.dataset.link;
-  if(target==='https://chatgpt.com/' || target.startsWith('https://chatgpt.com/')){
-    // Open as a same-context universal link so iOS can hand it to the installed ChatGPT app.
-    window.location.href=target;
-    return;
-  }
-  window.open(target,'_blank','noopener');
-}));
+document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>window.open(b.dataset.link,'_blank','noopener')));
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});} tick(); setInterval(tick,30000);
 const log=$('chatlog');
 function addMessage(t,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=t;log.appendChild(el);log.scrollTop=log.scrollHeight;}
