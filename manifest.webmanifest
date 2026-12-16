@@ -1,7 +1,7 @@
 {
-  "name": "NEUROS MOBILE 0.4",
+  "name": "NEUROS MOBILE 0.5",
   "short_name": "NEUROS",
-  "description": "Dein persönlicher KI-Launcher mit Voice-first Oberfläche in Neon Violet.",
+  "description": "Dein persönlicher KI-Launcher mit ChatGPT-Schnellzugriff und Voice-first Oberfläche in Neon Violet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
