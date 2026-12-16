@@ -33,8 +33,27 @@ async function askNeuros(text){
   if(!response.ok) throw new Error(data.error||'Backend-Fehler '+response.status);
   return data.reply||'Ich habe gerade keine Textantwort erhalten.';
 }
+function routeCommand(value){
+  const v=value.trim();
+  const q=v.toLocaleLowerCase('de-DE').replace(/[.!?]+$/,'').trim();
+  const go=(view,reply)=>{showView(view);addMessage(v,'user');addMessage(reply,'bot');speak(reply);return true;};
+  if(/^(kamera|foto aufnehmen|kamera öffnen|öffne kamera)$/.test(q)) return go('camera','Die Kamera ist bereit. Tippe auf die Auswahl, um die Aufnahme zu starten.');
+  if(/^(fotos|fotoalbum|bilder|öffne fotos)$/.test(q)) return go('photos','Deine Foto- und Videoauswahl ist bereit.');
+  if(/^(telefon|telefon öffnen|öffne telefon)$/.test(q)) return go('phone','Gib die Nummer ein. Der Anruf wird anschließend an iOS übergeben.');
+  const call=q.match(/^(?:ruf|wähle|anrufen)\\s+([+0-9][0-9\\s()/.-]{4,})\\s*(?:an)?$/);
+  if(call){$('phoneNumber').value=call[1].trim();return go('phone','Die Nummer ist eingetragen. Prüfe sie bitte und tippe dann auf „Telefon-App öffnen“.');}
+  if(/^(nachrichten|sms|imessage|öffne nachrichten)$/.test(q)) return go('messages','Die Nachrichten-App kann jetzt über iOS geöffnet werden.');
+  if(/^(kontakte|adressbuch|öffne kontakte)$/.test(q)) return go('contacts','Der Kontakte-Bereich ist geöffnet. iOS schützt den direkten Adressbuchzugriff.');
+  if(/^(einstellungen|system|öffne einstellungen)$/.test(q)) return go('settings','Die NEUROS-Einstellungen sind geöffnet.');
+  if(/^(apps|app liste|öffne apps)$/.test(q)) return go('apps','Hier findest du die in NEUROS hinterlegten App-Zugriffe.');
+  if(/^(home|startseite|zurück nach hause)$/.test(q)) return go('home','Du bist wieder auf der NEUROS-Startseite.');
+  if(/^(chatgpt|öffne chatgpt|starte chatgpt)$/.test(q)){addMessage(v,'user');addMessage('Ich öffne ChatGPT im Browser. iOS kann je nach Installation stattdessen Safari verwenden.','bot');window.open('https://chatgpt.com/','_blank','noopener');return true;}
+  return false;
+}
 async function sendPrompt(value){
-  const v=value.trim();if(!v)return;showView('assistant');addMessage(v,'user');
+  const v=value.trim();if(!v)return;
+  if(routeCommand(v))return;
+  showView('assistant');addMessage(v,'user');
   const pending=document.createElement('div');pending.className='msg bot';pending.textContent='NEUROS denkt nach …';log.appendChild(pending);log.scrollTop=log.scrollHeight;
   try{const answer=await askNeuros(v);pending.textContent=answer;speak(answer);}
   catch(err){pending.textContent='Die Verbindung zu meinem KI-Core ist fehlgeschlagen: '+err.message+' Prüfe die Backend-Adresse und den Serverstatus.';}
@@ -65,7 +84,6 @@ function startVoice(){
   }catch(err){voiceState('NICHT VERFÜGBAR','Spracherkennung konnte nicht gestartet werden. Nutze das Mikrofon der iPhone-Tastatur.');}
 }
 $('startVoice').addEventListener('click',startVoice);
-$('runNeurosShortcut').addEventListener('click',()=>{window.location.href='shortcuts://run-shortcut?name=NEUROS%20COMMAND&input=text&text=Kamera';});
 $('stopVoice').addEventListener('click',()=>{if(recognition)recognition.stop();});
 $('cameraInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f);$('cameraPreview').src=url;$('cameraPreview').hidden=false;});
 $('photoInput').addEventListener('change',e=>{const box=$('photoPreviews');box.innerHTML='';[...(e.target.files||[])].slice(0,8).forEach(f=>{if(!f.type.startsWith('image/'))return;const img=document.createElement('img');img.className='media-preview';img.alt=f.name;img.src=URL.createObjectURL(f);box.appendChild(img);});});
