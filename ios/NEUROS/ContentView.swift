@@ -9,7 +9,6 @@ private enum NeurosPalette {
 }
 
 struct ContentView: View {
-    @State private var selectedTab = 0
     @State private var showingChat = false
 
     private let modules: [NeurosModule] = [
@@ -64,17 +63,19 @@ struct ContentView: View {
                 Image(systemName: "sparkle").font(.system(size: 48, weight: .light)).foregroundStyle(.white)
             }
             Text("Dein System. Deine Stimme.").font(.system(size: 20, weight: .semibold, design: .rounded))
-            Text("NEUROS CORE · BEREIT FÜR DEN NÄCHSTEN SCHRITT").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(NeurosPalette.muted).multilineTextAlignment(.center)
-            HStack(spacing: 10) {
-                Image(systemName: "mic.fill")
-                Text("Sprachassistent vorbereiten")
+            Text("NEUROS CORE · KI-CHAT").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(NeurosPalette.muted)
+            Button { showingChat = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "bubble.left.and.bubble.right.fill")
+                    Text("NEUROS öffnen")
+                }
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(LinearGradient(colors: [NeurosPalette.violet, Color(red: 0.31, green: 0.36, blue: 0.86)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 16))
             }
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
-            .background(LinearGradient(colors: [NeurosPalette.violet, Color(red: 0.31, green: 0.36, blue: 0.86)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 16))
-            .accessibilityHint("Sprachfunktion wird in einem späteren Ausbauschritt verbunden")
+            .buttonStyle(.plain)
         }
         .padding(22)
         .frame(maxWidth: .infinity)
@@ -84,14 +85,14 @@ struct ContentView: View {
 
     private var quickActions: some View {
         HStack(spacing: 12) {
-            Button { showingChat = true } label: {\n                VStack(spacing: 9) {\n                    Image(systemName: "bubble.left.and.bubble.right.fill").font(.title3)\n                    Text("Chat").font(.system(size: 12, weight: .medium))\n                }\n                .foregroundStyle(.white)\n                .frame(maxWidth: .infinity)\n                .padding(.vertical, 17)\n                .background(NeurosPalette.panel, in: RoundedRectangle(cornerRadius: 18))\n            }.buttonStyle(.plain)
-            quickAction("Suchen", symbol: "magnifyingglass")
-            quickAction("Erstellen", symbol: "plus")
+            quickAction("Chat", symbol: "bubble.left.and.bubble.right.fill") { showingChat = true }
+            quickAction("Suchen", symbol: "magnifyingglass") {}
+            quickAction("Erstellen", symbol: "plus") {}
         }
     }
 
-    private func quickAction(_ title: String, symbol: String) -> some View {
-        Button {} label: {
+    private func quickAction(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             VStack(spacing: 9) {
                 Image(systemName: symbol).font(.title3)
                 Text(title).font(.system(size: 12, weight: .medium))
@@ -134,7 +135,7 @@ struct ContentView: View {
     private var footer: some View {
         HStack {
             Circle().fill(NeurosPalette.cyan).frame(width: 7, height: 7)
-            Text("NATIVE FOUNDATION · BUILD 0.1").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(NeurosPalette.muted)
+            Text("NATIVE FOUNDATION · BUILD 0.2").font(.system(size: 9, weight: .medium, design: .monospaced)).tracking(1).foregroundStyle(NeurosPalette.muted)
             Spacer()
             Text("iOS").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(NeurosPalette.muted)
         }
