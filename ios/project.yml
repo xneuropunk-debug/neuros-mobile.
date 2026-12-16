@@ -1,0 +1,29 @@
+name: NEUROS
+options:
+  bundleIdPrefix: com.neuros
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  NEUROS:
+    type: application
+    platform: iOS
+    sources:
+      - path: NEUROS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neuros.mobile
+        PRODUCT_NAME: NEUROS
+        INFOPLIST_KEY_CFBundleDisplayName: NEUROS
+        INFOPLIST_KEY_NSCameraUsageDescription: NEUROS benötigt die Kamera, wenn du sie in einem Modul verwendest.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: NEUROS benötigt Zugriff auf ausgewählte Medien, wenn du sie importierst.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: NEUROS benötigt das Mikrofon für Sprachfunktionen.
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    scheme:
+      gatherCoverageData: false
