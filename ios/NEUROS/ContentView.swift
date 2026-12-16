@@ -10,7 +10,7 @@ private enum NeurosPalette {
 
 struct ContentView: View {
     @State private var selectedTab = 0
-    @State private var message = ""
+    @State private var showingChat = false
 
     private let modules: [NeurosModule] = [
         .init(title: "Studio", subtitle: "Creator & Streaming", symbol: "video"),
@@ -38,6 +38,7 @@ struct ContentView: View {
             }
         }
         .tint(NeurosPalette.cyan)
+        .sheet(isPresented: $showingChat) { NeurosChatView() }
     }
 
     private var header: some View {
@@ -83,7 +84,7 @@ struct ContentView: View {
 
     private var quickActions: some View {
         HStack(spacing: 12) {
-            quickAction("Chat", symbol: "bubble.left.and.bubble.right.fill")
+            Button { showingChat = true } label: {\n                VStack(spacing: 9) {\n                    Image(systemName: "bubble.left.and.bubble.right.fill").font(.title3)\n                    Text("Chat").font(.system(size: 12, weight: .medium))\n                }\n                .foregroundStyle(.white)\n                .frame(maxWidth: .infinity)\n                .padding(.vertical, 17)\n                .background(NeurosPalette.panel, in: RoundedRectangle(cornerRadius: 18))\n            }.buttonStyle(.plain)
             quickAction("Suchen", symbol: "magnifyingglass")
             quickAction("Erstellen", symbol: "plus")
         }
