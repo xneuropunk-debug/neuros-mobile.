@@ -1,4 +1,4 @@
-# NEUROS MOBILE 0.4
+# NEUROS MOBILE 0.5
 
 Voice-first PWA mit separatem Node.js-Backend für echte KI-Antworten. Die weiblich klingende deutsche Sprachausgabe nutzt die auf dem iPhone verfügbaren Web-Speech-Stimmen; die tatsächlich angebotenen Stimmen hängen von iOS/Safari ab.
 
@@ -30,3 +30,10 @@ Die Browser-Spracherkennung wird erst nach Tippen auf „Sprechen“ gestartet. 
 - `POST /api/chat` mit JSON `{ "message": "Hallo NEUROS" }`
 
 Der Server ruft die OpenAI Responses API auf. Der Schlüssel verbleibt serverseitig.
+
+
+## NEUROS MOBILE 0.5 – ChatGPT-Schnellzugriff
+- Neuer Launcher-Eintrag und Button öffnen https://chatgpt.com/.
+- Anmeldung erfolgt in ChatGPT mit deinem bestehenden Konto.
+- Dies ist keine direkte Konto-/API-Verbindung zwischen PWA und ChatGPT; dein ChatGPT-Abo stellt keinen allgemeinen API-Schlüssel für Render bereit.
+- Der bisherige Launcher und die iOS-Shortcuts bleiben erhalten.
